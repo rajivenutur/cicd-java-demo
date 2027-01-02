@@ -9,22 +9,29 @@ pipeline {
             }
         }
 
-        stage('Build') {
+        stage('Build and Unit Tests') {
             steps {
-                sh 'mvn clean compile'
+                sh 'mvn clean verify'
             }
         }
 
-        stage('Unit Tests') {
+        stage('Publish Test Results') {
             steps {
-                sh 'mvn test'
+                junit 'target/surefire-reports/*.xml'
+            }
+        }
+
+        stage('Archive JaCoCo Report') {
+            steps {
+                archiveArtifacts artifacts: 'target/site/jacoco/**',
+                                 fingerprint: true
             }
         }
     }
 
     post {
         success {
-            echo 'Build and unit tests completed successfully!'
+            echo 'Build, tests and coverage reporting completed!'
         }
         failure {
             echo 'Pipeline failed. Check the console output.'
