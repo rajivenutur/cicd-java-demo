@@ -3,11 +3,31 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout Verification') {
+        stage('Checkout') {
             steps {
-                echo 'Jenkins has started the CI/CD pipeline!'
-                echo 'Repository checkout configuration is ready.'
+                echo 'Source code retrieved from GitHub'
             }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+
+        stage('Unit Tests') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build and unit tests completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check the console output.'
         }
     }
 }
